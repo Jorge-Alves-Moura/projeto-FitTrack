@@ -1,0 +1,281 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FitTrack</title>
+<meta name="claude:search" content="FitTrack é um diário de treinos e saúde para celular. Registre séries de musculação, outras atividades, grade semanal, água, peso e IMC. Visual em azul, creme e terracota, com temas claro e escuro.">
+<style>
+:root {
+    --azul: #1e5488;
+    --azul-hover: #164069;
+    --rosa: #e5b2b5;
+    --rosa-hover: #d89b9f;
+    --terracota: #b8523a;
+    --verde: #4a7c59;
+    --borda: #c8a878;
+    --fundo: #faf6f0;
+    --creme: #f4ede2;
+    --texto: #2e2a27;
+    --texto-suave: #6e665f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Barra de Navegação */
+nav {
+    background: var(--azul);
+    border-bottom: 3px solid var(--borda);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+    box-shadow: 0 2px 8px rgba(30, 84, 136, 0.15);
+}
+nav .marca { color: #fff; font-weight: bold; font-size: 1.05rem; letter-spacing: 0.3px; margin-right: 14px; }
+nav a {
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 5px;
+    transition: background 0.2s;
+}
+nav a:hover, nav a.ativo { color: #fff; background: rgba(255, 255, 255, 0.16); }
+nav .espaco { flex: 1; }
+nav .usuario { color: #f4ede2; font-size: 0.9rem; }
+
+/* Conteúdo e Cards */
+main { max-width: 1020px; margin: 28px auto; padding: 0 18px; }
+main.estreito { max-width: 450px; margin-top: 44px; }
+
+section, .quarto-card {
+    background: #fff;
+    border: 1.5px solid var(--borda);
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(138, 109, 69, 0.08);
+}
+
+h1, h2 {
+    color: var(--azul);
+    margin-top: 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--creme);
+}
+h1 { font-size: 1.45rem; }
+h2 { font-size: 1.2rem; }
+h3 { margin-top: 14px; font-size: 1rem; color: var(--texto-suave); }
+
+/* Formulários */
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.campo { display: flex; flex-direction: column; margin-bottom: 12px; }
+label { font-size: 0.88rem; font-weight: bold; margin-bottom: 5px; color: var(--texto); }
+
+input, select {
+    padding: 9px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background: #fffdf9;
+    color: var(--texto);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:disabled, select:disabled { background: #eee8df; color: #777; cursor: not-allowed; }
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--azul);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(30, 84, 136, 0.14);
+}
+
+/* Botões */
+button, input[type="button"], input[type="submit"] {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    background: var(--azul);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.92rem;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 5px rgba(30, 84, 136, 0.22);
+    transition: background 0.2s, transform 0.12s, box-shadow 0.2s;
+}
+button:hover, input[type="button"]:hover, input[type="submit"]:hover {
+    background: var(--azul-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(30, 84, 136, 0.28);
+}
+button:active, input[type="button"]:active, input[type="submit"]:active {
+    transform: translateY(0);
+}
+
+button.sec {
+    background: var(--creme);
+    border: 1.5px solid var(--borda);
+    color: var(--texto);
+    box-shadow: none;
+}
+button.sec:hover {
+    background: #eadfce;
+    border-color: #b5925e;
+}
+
+button.perigo {
+    background: var(--terracota);
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(184, 82, 58, 0.22);
+}
+button.perigo:hover {
+    background: #963f2b;
+}
+
+td button {
+    padding: 6px 12px;
+    font-size: 0.83rem;
+    border-radius: 5px;
+    margin-right: 4px;
+}
+
+nav button.sec {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+}
+nav button.sec:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: #fff;
+}
+
+/* Tabelas */
+.tabela-rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 10px; }
+th, td { border-bottom: 1px solid #e6dccb; padding: 10px 12px; text-align: left; }
+th { background: var(--creme); color: var(--azul); border-bottom: 1.5px solid var(--borda); }
+tbody tr:hover { background: #fcf9f4; }
+.ocupada { color: #999; background: #f8f5f0; }
+
+/* Etiquetas e Mensagens */
+.etiqueta {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--creme);
+    border: 1px solid var(--borda);
+    font-size: 0.8rem;
+    margin-left: 6px;
+}
+.msg-ok { color: var(--verde); font-weight: bold; }
+.msg-erro { color: var(--terracota); font-weight: bold; }
+/* ajustes do FitTrack */
+:root{--card:#fff;--sobre:#fff;color-scheme:light;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--azul:#8bb8e8;--azul-hover:#a9cbee;--terracota:#e5856c;--verde:#8fc3a0;--borda:#8a7358;--fundo:#181614;--creme:#2d2925;--texto:#f1ebe2;--texto-suave:#b9afa4;--card:#221f1c;--sobre:#181614;color-scheme:dark}}
+:root[data-theme=dark]{--azul:#8bb8e8;--azul-hover:#a9cbee;--terracota:#e5856c;--verde:#8fc3a0;--borda:#8a7358;--fundo:#181614;--creme:#2d2925;--texto:#f1ebe2;--texto-suave:#b9afa4;--card:#221f1c;--sobre:#181614;color-scheme:dark}
+section,input,select,input:focus,select:focus{background:var(--card)}
+button,button:hover{color:var(--sobre)}
+button.sec,button.sec:hover{color:var(--texto)}button.sec:hover{background:var(--creme)}
+button.perigo{color:var(--sobre)}
+nav,nav a,nav button.sec{color:#fff}nav{background:#1e5488}nav button.sec:hover{color:#fff}
+header{text-align:center}header h1{margin:24px 0 0}
+label{display:block;margin-bottom:10px}input,select{display:block;width:100%;margin-top:4px}
+.btn{margin:6px 4px 0 0}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.item{border-bottom:1px solid var(--creme);padding:10px 0}.item h3{margin:0}
+.big{font-size:2.6rem;font-weight:bold;text-align:center;color:var(--azul)}.c{text-align:center}
+.bar{height:14px;background:var(--creme);border:1px solid var(--borda);border-radius:7px;overflow:hidden}.bar b{display:block;height:100%;background:var(--verde)}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:450px;margin:auto;background:var(--card);border:2px solid var(--borda);border-radius:8px;padding:10px;text-align:center}#msg:empty{display:none}
+</style>
+<meta name="description" content="FitTrack: diário pessoal de treinos, hidratação e evolução corporal.">
+<meta name="theme-color" content="#1e5488">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+</head><body><div id="topo"></div><main id="app"></main><div id="msg" role="status"></div>
+<script>
+const $=i=>document.getElementById(i),V=i=>$(i).value.trim(),N=i=>+V(i).replace(',','.');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const D=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const today=()=>new Date().toLocaleDateString('sv'),br=d=>d.split('-').reverse().join('/');
+let db={u:{}},me=null,tab='Hoje',auth='login',draft=null,exi=-1,arm='';
+try{db=JSON.parse(localStorage.ft)||db;me=localStorage.ft_s||null;if(!db.u[me])me=null}catch(e){}
+function save(){try{localStorage.ft=JSON.stringify(db);localStorage.ft_s=me||''}catch(e){say('Não foi possível salvar neste navegador.')}}
+let tm;function say(t){$('msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent='',5000)}
+async function hash(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))}
+const U=()=>db.u[me],X=()=>U().d,last=a=>[...a].sort((x,y)=>x.d.localeCompare(y.d)).at(-1);
+const f=(id,l,type='text',v='',x='')=>`<label>${l}<input id="${id}" type="${type}" value="${esc(v)}" ${x}></label>`;
+const b=(a,t,i='',c='')=>`<button class="btn ${c}" data-a="${a}" data-i="${i}">${arm==a+i?'Confirmar?':t}</button>`;
+const box=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+const days=(id,v)=>`<label>Dia da grade<select id="${id}">${D.map((d,i)=>`<option value="${i}" ${i==v?'selected':''}>${d}</option>`).join('')}<option value="-1" ${v==-1?'selected':''}>Fora da agenda</option></select></label>`;
+const info=a=>a.k=='s'?a.ex.length+' exercício(s)':a.dur+' min';
+const acts=(l,full)=>l.map(a=>`<div class="item"><h3>${a.k=='s'?'🏋':'🏃'} ${esc(a.name)}</h3><i>${info(a)}${a.day<0?', fora da agenda':', '+D[a.day]}</i>${a.ex?a.ex.map(e=>`<div>${esc(e.n)}: ${esc(e.s)}×${esc(e.r)}${e.c?', '+esc(e.c)+' kg':''}${e.t?', descanso '+esc(e.t)+' s':''}${e.g?', regulagem '+esc(e.g):''}</div>`).join(''):''}<div>${b('done','Feito hoje',a.id)}${full?b('edit','Editar',a.id,'sec')+b('del','Excluir',a.id,'perigo'):b('unsched','Tirar da agenda',a.id,'sec')}</div></div>`).join('');
+function water(){const x=X(),goal=x.goal||Math.round(35*last(x.weights).v),ml=x.water.filter(w=>w.d==today()).reduce((s,w)=>s+w.ml,0);return{goal,ml,h:`<div class="big">${ml} ml</div><p class="c">de ${goal} ml</p><div class="bar"><b style="width:${Math.min(100,ml/goal*100)}%"></b></div><div class="c">${[200,300,500].map(n=>b('drink','+'+n+' ml',n)).join('')}</div>`}}
+function chart(w){if(w.length<2)return'<p class="c">Registre o peso em dois dias para ver a curva.</p>';const t=w.map(p=>Date.parse(p.d)),v=w.map(p=>p.v),a=Math.min(...v),z=Math.max(...v);const P=w.map((p,i)=>[10+280*(t[i]-t[0])/(t.at(-1)-t[0]),100-80*(p.v-a)/(z-a||1)]);return`<svg viewBox="0 0 300 125" width="100%" role="img" aria-label="Evolução do peso"><polyline points="${P.join(' ')}" fill="none" stroke="var(--azul)" stroke-width="3"/>${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--borda)"/>`).join('')}<g fill="var(--texto)" font-size="11"><text x="5" y="12">máx. ${z} kg, mín. ${a} kg</text><text x="5" y="122">${br(w[0].d)}</text><text x="295" y="122" text-anchor="end">${br(w.at(-1).d)}</text></g></svg>`}
+const views={
+Hoje(){const x=X(),n=new Date().getDay(),t=x.acts.filter(a=>a.day==n);let nx='';for(let i=1;i<7;i++){const l=x.acts.filter(a=>a.day==(n+i)%7);if(l.length){nx=`<p class="c">Próximo: ${D[(n+i)%7]}, ${l.map(a=>esc(a.name)).join(', ')}</p>`;break}}
+return box('Treino de '+D[n],(t.length?acts(t):'<p class="c">Nada marcado para hoje. Crie uma atividade em Treinos.</p>')+nx+`<div class="c">${b('notify','Ativar avisos','','sec')}</div>`)+box('Hidratação',water().h)+box('Realizadas',x.done.slice(-8).reverse().map(d=>`<div class="item">${br(d.d)}: ${esc(d.name)} (${d.info})</div>`).join('')||'<p class="c">Marque um treino como feito para começar o histórico.</p>')},
+Treinos(){const x=X();if(draft){const d=draft,e=d.ex?.[exi]||{};
+return box(d.k=='s'?'Série de musculação':'Atividade física',f('an',d.k=='s'?'Nome da série':'Tipo de atividade','text',d.name)+(d.k=='a'?f('du','Duração (min)','number',d.dur,'min="1"'):'')+days('dy',d.day)+(d.k=='s'?d.ex.map((e,i)=>`<div class="item">${i+1}. ${esc(e.n)} (${esc(e.s)}×${esc(e.r)})<div>${b('up','▲',i,'sec')}${b('down','▼',i,'sec')}${b('exedit','Editar',i,'sec')}${b('exdel','Remover',i,'sec')}</div></div>`).join('')+`<h3>${exi<0?'Novo exercício':'Editar exercício'}</h3>${f('en','Exercício','text',e.n)}<div class="row">${f('es','Séries','number',e.s)}${f('er','Repetições','text',e.r)}</div><div class="row">${f('ec','Carga (kg)','text',e.c)}${f('et','Descanso (s)','number',e.t)}</div>${f('eg','Regulagem do aparelho (opcional)','text',e.g)}${b('exsave',exi<0?'Adicionar exercício':'Salvar exercício')}<hr>`:'')+b('actsave','Salvar')+b('cancel','Cancelar','','sec'))}
+return box('Meus treinos',`<div class="c">${b('new','Nova série','s')}${b('new','Nova atividade','a')}</div>`+acts(x.acts,1))},
+Grade(){return D.map((d,i)=>box(d,acts(X().acts.filter(a=>a.day==i))||'<p class="c"><i>Descanso</i></p>')).join('')},
+Água(){const x=X(),w=water(),h={};x.water.forEach(r=>h[r.d]=(h[r.d]||0)+r.ml);return box('Água de hoje',w.h+f('ml','Outra quantidade (ml)','number')+b('drinkc','Registrar água')+b('undo','Desfazer último','','sec'))+box('Meta diária',f('gl','Meta (ml)','number',w.goal)+b('goal','Salvar meta')+b('goal0','Usar 35 ml/kg','','sec'))+box('Histórico',Object.keys(h).sort().reverse().map(d=>`<div class="item">${br(d)}: ${h[d]} ml</div>`).join('')||'<p class="c">Sem registros.</p>')},
+Corpo(){const x=X(),w=last(x.weights).v,h=last(x.heights).v,i=w/(h/100)**2,c=i<18.5?'Abaixo do peso':i<25?'Peso normal':i<30?'Sobrepeso':i<35?'Obesidade grau I':i<40?'Obesidade grau II':'Obesidade grau III';
+const hist=(l,u)=>[...l].reverse().map(p=>`<div class="item">${br(p.d)}: ${p.v} ${u}</div>`).join('');
+return box('Índice de massa corporal',`<div class="big">${i.toFixed(1)}</div><p class="c">${c}<br><i>${w} kg, ${h} cm. Referência para adultos.</i></p>`)+box('Novo registro',`<div class="row">${f('pw','Peso (kg)','text',w)}${f('ph','Altura (cm)','text',h)}</div>`+b('body','Registrar medidas'))+box('Evolução do peso',chart(x.weights)+hist(x.weights,'kg'))+box('Histórico de altura',hist(x.heights,'cm'))},
+Perfil(){return box('Meus dados',f('nm','Nome','text',U().name)+f('em','E-mail','email',me)+b('profile','Salvar dados')+'<p><i>Peso e altura são editados na aba Corpo.</i></p>')+box('Senha',f('p0','Senha atual','password')+f('p1','Nova senha (mín. 8)','password')+b('pass','Alterar senha'))+box('Aparência',b('theme','Alternar claro e escuro')+b('out','Sair da conta','','sec'))}};
+function render(){const t=db.theme;if(t)document.documentElement.dataset.theme=t;
+let h=me?'':'<header><h1>FitTrack</h1></header>';$('app').className=me?'':'estreito';$('topo').innerHTML=me?'<nav><span class="marca">FitTrack</span>'+['Hoje','Treinos','Grade','Água','Corpo','Perfil'].map(n=>`<a href="#" class="${n==tab?'ativo':''}" data-a="tab" data-i="${n}">${n}</a>`).join('')+`<span class="espaco"></span><span class="usuario">${esc(U().name)}</span><button class="sec" data-a="out">Sair</button></nav>`:'';
+if(!me){h+=auth=='login'?box('Entrar',f('em','E-mail','email')+f('pw','Senha','password')+b('login','Entrar')+b('go','Criar conta','new','sec')+b('go','Esqueci a senha','rec','sec')):auth=='new'?box('Criar conta',f('nm','Nome')+f('em','E-mail','email')+f('pw','Senha (mín. 8)','password')+'<div class="row">'+f('we','Peso (kg)')+f('he','Altura (cm)')+'</div>'+b('signup','Criar conta')+b('go','Voltar','login','sec')):box('Recuperar senha',f('em','E-mail','email')+f('rc','Código de recuperação')+f('pw','Nova senha (mín. 8)','password')+b('recover','Redefinir senha')+b('go','Voltar','login','sec'))}
+else h+=views[tab]();
+$('app').innerHTML=h}
+function sync(){if(draft&&$('an')){draft.name=V('an');draft.day=+V('dy');if(draft.k=='a')draft.dur=N('du')}}
+const bad=(c,m)=>{if(c){say(m);throw 0}};
+const body=()=>{const w=N(arguments_[0]),h=N(arguments_[1]);bad(!(w>20&&w<400&&h>80&&h<260),'Confira o peso (kg) e a altura (cm).');return[w,h]};let arguments_;
+const A={
+go:i=>auth=i,tab:i=>{tab=i;draft=null;scrollTo(0,0)},
+async signup(){const e=V('em').toLowerCase(),p=$('pw').value;bad(!V('nm')||!/^\S+@\S+\.\S+$/.test(e),'Informe nome e um e-mail válido.');bad(db.u[e],'Este e-mail já tem conta.');bad(p.length<8,'A senha precisa de 8 caracteres.');arguments_=['we','he'];const[w,h]=body(),salt=crypto.randomUUID(),code=crypto.randomUUID().slice(0,8);
+db.u[e]={name:V('nm'),salt,hash:await hash(p,salt),rec:await hash(code,salt),d:{weights:[{d:today(),v:w}],heights:[{d:today(),v:h}],acts:[],done:[],water:[],goal:null}};me=e;tab='Perfil';$('app').dataset.code=code;setTimeout(()=>$('app').insertAdjacentHTML('afterbegin',box('Guarde este código',`<div class="big">${code}</div><p class="c">Ele é a única forma de recuperar sua senha. Anote agora.</p>`)))},
+async login(){const u=db.u[V('em').toLowerCase()];bad(!u||await hash($('pw').value,u.salt)!=u.hash,'E-mail ou senha incorretos.');me=V('em').toLowerCase();tab='Hoje'},
+async recover(){const u=db.u[V('em').toLowerCase()],p=$('pw').value;bad(!u||await hash(V('rc'),u.salt)!=u.rec,'E-mail ou código incorretos.');bad(p.length<8,'A senha precisa de 8 caracteres.');u.hash=await hash(p,u.salt);auth='login';say('Senha redefinida. Entre com a nova senha.')},
+out(){me=null;auth='login'},
+new:k=>{exi=-1;draft={id:Date.now(),k,name:'',day:new Date().getDay(),dur:30,ex:k=='s'?[]:null}},
+edit:i=>{exi=-1;draft=structuredClone(X().acts.find(a=>a.id==i));tab='Treinos'},
+cancel:()=>draft=null,
+exsave(){sync();const e={n:V('en'),s:V('es'),r:V('er'),c:V('ec'),t:V('et'),g:V('eg')};bad(!e.n||!(+e.s>0)||!e.r,'Informe exercício, séries e repetições.');exi<0?draft.ex.push(e):draft.ex[exi]=e;exi=-1},
+exedit:i=>{sync();exi=+i},exdel:i=>{sync();draft.ex.splice(i,1);exi=-1},
+up:i=>{sync();i=+i;if(i)draft.ex.splice(i-1,0,...draft.ex.splice(i,1));exi=-1},
+down:i=>{sync();draft.ex.splice(+i+1,0,...draft.ex.splice(i,1));exi=-1},
+actsave(){sync();bad(!draft.name,'Dê um nome à atividade.');bad(draft.k=='s'&&!draft.ex.length,'Adicione pelo menos um exercício.');bad(draft.k=='a'&&!(draft.dur>0),'Informe a duração.');const l=X().acts,i=l.findIndex(a=>a.id==draft.id);i<0?l.push(draft):l[i]=draft;draft=null},
+del:i=>X().acts=X().acts.filter(a=>a.id!=i),
+unsched:i=>X().acts.find(a=>a.id==i).day=-1,
+done:i=>{const a=X().acts.find(a=>a.id==i);X().done.push({d:today(),name:a.name,info:info(a)});say('Treino registrado.')},
+drink:n=>X().water.push({d:today(),ml:+n}),
+drinkc(){const n=N('ml');bad(!(n>0&&n<=5000),'Informe de 1 a 5000 ml.');A.drink(n)},
+undo:()=>X().water.pop(),
+goal(){bad(!(N('gl')>0),'Informe uma meta válida.');X().goal=N('gl');say('Meta salva.')},goal0:()=>X().goal=null,
+body(){arguments_=['pw','ph'];const[w,h]=body(),x=X(),d=today();[[x.weights,w],[x.heights,h]].forEach(([l,v])=>{const l2=l.at(-1);l2.d==d?l2.v=v:l.push({d,v})});say('Medidas registradas.')},
+profile(){const e=V('em').toLowerCase();bad(!V('nm')||!/^\S+@\S+\.\S+$/.test(e),'Informe nome e um e-mail válido.');bad(e!=me&&db.u[e],'Este e-mail já tem conta.');const u=U();u.name=V('nm');delete db.u[me];db.u[me=e]=u;say('Dados salvos.')},
+async pass(){const u=U();bad(await hash($('p0').value,u.salt)!=u.hash,'Senha atual incorreta.');bad($('p1').value.length<8,'A senha precisa de 8 caracteres.');u.hash=await hash($('p1').value,u.salt);say('Senha alterada.')},
+theme(){const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;db.theme=d?'light':'dark'},
+async notify(){bad(!window.Notification||await Notification.requestPermission()!='granted','Este navegador não liberou avisos. Sua agenda continua visível aqui.');const t=X().acts.filter(a=>a.day==new Date().getDay());new Notification('FitTrack',{body:t.map(a=>a.name).join(', ')||'Sem treino hoje'})}};
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();const{a,i}=t.dataset;
+if((a=='del'||a=='exdel')&&arm!=a+i){sync();arm=a+i;return render()}arm='';
+try{await A[a](i);save();render()}catch(err){if(err)say('Não foi possível concluir a ação.')}});
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.error("Não foi possível registrar o modo offline:", error);
+    });
+  });
+}
+</script>
+</body></html>
