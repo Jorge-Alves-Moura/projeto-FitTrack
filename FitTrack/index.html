@@ -289,24 +289,51 @@ label{display:block;margin-bottom:10px}input,select{display:block;width:100%;mar
 .big{font-size:2.6rem;font-weight:bold;text-align:center;color:var(--azul)}.c{text-align:center}
 .bar{height:14px;background:var(--creme);border:1px solid var(--borda);border-radius:7px;overflow:hidden}.bar b{display:block;height:100%;background:var(--verde)}
 #msg{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:450px;margin:auto;background:var(--card);border:2px solid var(--borda);border-radius:8px;padding:10px;text-align:center}#msg:empty{display:none}
+
+/* Séries recolhíveis e exercícios em formato compacto */
+.serie-card { border:1px solid var(--areia-borda); border-radius:9px; padding:10px; margin:9px 0; background:var(--card); }
+.serie-cabecalho { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; padding:12px; background:var(--creme-suave); color:var(--texto); border:1px solid var(--areia-borda); box-shadow:none; }
+.serie-cabecalho:hover { background:var(--creme); color:var(--texto); box-shadow:none; transform:none; }
+.serie-titulo { font-weight:700; }
+.serie-resumo { display:block; color:var(--texto-suave); font-size:.78rem; font-weight:500; margin-top:2px; }
+.serie-seta { color:var(--azul-colonial); font-size:1rem; flex-shrink:0; }
+.serie-conteudo { padding:5px 2px; }
+.exercicio-check { display:flex; align-items:center; gap:10px; padding:12px 7px; margin:0; border-bottom:1px solid var(--creme); cursor:pointer; }
+.exercicio-check:last-child { border-bottom:0; }
+.exercicio-check input { width:19px; height:19px; flex:0 0 19px; margin:0; accent-color:var(--verde-folha); }
+.exercicio-dados { flex:1; min-width:0; }
+.exercicio-check strong { display:block; color:var(--texto); font-size:.94rem; }
+.exercicio-meta { display:block; color:var(--texto-suave); font-size:.82rem; font-weight:400; }
+.exercicio-ajuste { display:block; color:var(--azul); font-size:.78rem; margin-top:2px; }
+.exercicio-check.concluido strong { text-decoration:line-through; opacity:.65; }
+.serie-acoes { display:flex; gap:6px; padding:5px 2px 2px; }
+.serie-acoes .btn { flex:1; margin:0; }
 </style></head><body><div id="topo"></div><main id="app"></main><div id="msg" role="status"></div>
 <script>
 const $=i=>document.getElementById(i),V=i=>$(i).value.trim(),N=i=>+V(i).replace(',','.');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const D=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const today=()=>new Date().toLocaleDateString('sv'),br=d=>d.split('-').reverse().join('/');
-let db={u:{}},me=null,tab='Hoje',auth='login',draft=null,exi=-1,arm='';
+let db={u:{}},me=null,tab='Hoje',auth='login',draft=null,exi=-1,arm='',openActs=new Set();
 try{db=JSON.parse(localStorage.ft)||db;me=localStorage.ft_s||null;if(!db.u[me])me=null}catch(e){}
 function save(){try{localStorage.ft=JSON.stringify(db);localStorage.ft_s=me||''}catch(e){say('Não foi possível salvar neste navegador.')}}
 let tm;function say(t){$('msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent='',5000)}
 async function hash(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))}
-const U=()=>db.u[me],X=()=>{const x=U().d;x.acts.forEach(a=>{if(!Array.isArray(a.days))a.days=a.day>=0?[a.day]:[]});return x},last=a=>[...a].sort((x,y)=>x.d.localeCompare(y.d)).at(-1);
+const U=()=>db.u[me],X=()=>{const x=U().d;x.acts.forEach(a=>{if(!Array.isArray(a.days))a.days=a.day>=0?[a.day]:[];if(a.k=='s'&&Array.isArray(a.ex))a.ex.forEach(e=>{if(!e.id)e.id='ex-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});});if(!Array.isArray(x.exDone))x.exDone=[];return x},last=a=>[...a].sort((x,y)=>x.d.localeCompare(y.d)).at(-1);
 const f=(id,l,type='text',v='',x='')=>`<label>${l}<input id="${id}" type="${type}" value="${esc(v)}" ${x}></label>`;
 const b=(a,t,i='',c='')=>`<button class="btn ${c}" data-a="${a}" data-i="${i}">${arm==a+i?'Confirmar?':t}</button>`;
 const box=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
 const days=(id,values)=>`<div class="campo"><label>Dias da semana</label><div class="dias-semana">${D.map((d,i)=>`<label class="dia-opcao"><input type="checkbox" name="${id}" value="${i}" ${(values||[]).includes(i)?'checked':''}> ${d}</label>`).join('')}</div><small>Selecione um ou mais dias. Deixe todos desmarcados para não colocar na agenda.</small></div>`;
 const info=a=>a.k=='s'?a.ex.length+' exercício(s)':a.dur+' min';
-const acts=(l,full)=>l.map(a=>`<div class="item"><h3>${a.k=='s'?'🏋':'🏃'} ${esc(a.name)}</h3><i>${info(a)}${!(a.days||[]).length?', fora da agenda':', '+a.days.map(d=>D[d]).join(', ')}</i>${a.ex?a.ex.map(e=>`<div>${esc(e.n)}: ${esc(e.s)}×${esc(e.r)}${e.c?', '+esc(e.c)+' kg':''}${e.t?', descanso '+esc(e.t)+' s':''}${e.g?', regulagem '+esc(e.g):''}</div>`).join(''):''}<div>${b('done','Feito hoje',a.id)}${full?b('edit','Editar',a.id,'sec')+b('del','Excluir',a.id,'perigo'):b('unsched','Tirar da agenda',a.id,'sec')}</div></div>`).join('');
+const acts=(l,full)=>l.map(a=>{
+ const series=a.k=='s',expanded=openActs.has(String(a.id));
+ const checks=series?(a.ex||[]).map(e=>X().exDone.some(r=>r.d==today()&&r.actId==a.id&&r.exId==e.id)):[];
+ const total=checks.length;
+ const exerciseList=series&&expanded?`<div class="serie-conteudo">${a.ex.map((e,i)=>{const checked=checks[i];return `<label class="exercicio-check ${checked?'concluido':''}"><input type="checkbox" data-a="exerciseDone" data-i="${a.id}|${e.id}" ${checked?'checked':''}><span class="exercicio-dados"><strong>${esc(e.n)}</strong><span class="exercicio-meta">${esc(e.s)} séries × ${esc(e.r)} repetições${e.c?' · '+esc(e.c)+' kg':''}${e.t?' · '+esc(e.t)+' s descanso':''}</span>${e.g?`<small class="exercicio-ajuste">Ajuste: ${esc(e.g)}</small>`:''}</span></label>`}).join('')}</div>`:'';
+ const heading=series?`<button class="serie-cabecalho" data-a="toggleAct" data-i="${a.id}" aria-expanded="${expanded}"><span><span class="serie-titulo">🏋 ${esc(a.name)}</span><span class="serie-resumo">${total} exercícios</span></span><span class="serie-seta">${expanded?'▲':'▼'}</span></button>${exerciseList}${expanded&&full?`<div class="serie-acoes">${b('edit','Ajustes',a.id,'sec')}${b('del','Excluir',a.id,'perigo')}</div>`:''}`:`<h3>🏃 ${esc(a.name)}</h3><i>${info(a)}${!(a.days||[]).length?', fora da agenda':', '+a.days.map(d=>D[d]).join(', ')}</i>`;
+ const action=series?'':`<div>${b('done','Feito hoje',a.id)}${full?b('edit','Ajustes',a.id,'sec')+b('del','Excluir',a.id,'perigo'):b('unsched','Tirar da agenda',a.id,'sec')}</div>`;
+ return `<div class="serie-card">${heading}${action}</div>`;
+}).join('');
 function water(){const x=X(),goal=x.goal||Math.round(35*last(x.weights).v),ml=x.water.filter(w=>w.d==today()).reduce((s,w)=>s+w.ml,0);return{goal,ml,h:`<div class="big">${ml} ml</div><p class="c">de ${goal} ml</p><div class="bar"><b style="width:${Math.min(100,ml/goal*100)}%"></b></div><div class="c">${[200,300,500].map(n=>b('drink','+'+n+' ml',n)).join('')}</div>`}}
 function chart(w){if(w.length<2)return'<p class="c">Registre o peso em dois dias para ver a curva.</p>';const t=w.map(p=>Date.parse(p.d)),v=w.map(p=>p.v),a=Math.min(...v),z=Math.max(...v);const P=w.map((p,i)=>[10+280*(t[i]-t[0])/(t.at(-1)-t[0]),100-80*(p.v-a)/(z-a||1)]);return`<svg viewBox="0 0 300 125" width="100%" role="img" aria-label="Evolução do peso"><polyline points="${P.join(' ')}" fill="none" stroke="var(--azul)" stroke-width="3"/>${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--borda)"/>`).join('')}<g fill="var(--texto)" font-size="11"><text x="5" y="12">máx. ${z} kg, mín. ${a} kg</text><text x="5" y="122">${br(w[0].d)}</text><text x="295" y="122" text-anchor="end">${br(w.at(-1).d)}</text></g></svg>`}
 const views={
@@ -330,7 +357,9 @@ function sync(){if(draft&&$('an')){draft.name=V('an');draft.days=[...document.qu
 const bad=(c,m)=>{if(c){say(m);throw 0}};
 const body=()=>{const w=N(arguments_[0]),h=N(arguments_[1]);bad(!(w>20&&w<400&&h>80&&h<260),'Confira o peso (kg) e a altura (cm).');return[w,h]};let arguments_;
 const A={
-go:i=>auth=i,tab:i=>{tab=i;draft=null;scrollTo(0,0)},
+go:i=>auth=i,tab:i=>{tab=i;draft=null;openActs.clear();scrollTo(0,0)},
+toggleAct:i=>{const k=String(i);openActs.has(k)?openActs.delete(k):openActs.add(k)},
+exerciseDone:i=>{const [actId,exId]=String(i).split('|'),x=X(),at=x.exDone.findIndex(r=>r.d==today()&&r.actId==actId&&r.exId==exId);if(at>=0)x.exDone.splice(at,1);else x.exDone.push({d:today(),actId,exId});},
 async signup(){const e=V('em').toLowerCase(),p=$('pw').value;bad(!V('nm')||!/^\S+@\S+\.\S+$/.test(e),'Informe nome e um e-mail válido.');bad(db.u[e],'Este e-mail já tem conta.');bad(p.length<8,'A senha precisa de 8 caracteres.');arguments_=['we','he'];const[w,h]=body(),salt=crypto.randomUUID(),code=crypto.randomUUID().slice(0,8);
 db.u[e]={name:V('nm'),salt,hash:await hash(p,salt),rec:await hash(code,salt),d:{weights:[{d:today(),v:w}],heights:[{d:today(),v:h}],acts:[],done:[],water:[],goal:null}};me=e;tab='Perfil';$('app').dataset.code=code;setTimeout(()=>$('app').insertAdjacentHTML('afterbegin',box('Guarde este código',`<div class="big">${code}</div><p class="c">Ele é a única forma de recuperar sua senha. Anote agora.</p>`)))},
 async login(){const u=db.u[V('em').toLowerCase()];bad(!u||await hash($('pw').value,u.salt)!=u.hash,'E-mail ou senha incorretos.');me=V('em').toLowerCase();tab='Hoje'},
@@ -339,7 +368,7 @@ out(){me=null;auth='login'},
 new:k=>{exi=-1;draft={id:Date.now(),k,name:'',day:new Date().getDay(),days:[new Date().getDay()],dur:30,ex:k=='s'?[]:null}},
 edit:i=>{exi=-1;draft=structuredClone(X().acts.find(a=>a.id==i));tab='Treinos'},
 cancel:()=>draft=null,
-exsave(){sync();const e={n:V('en'),s:V('es'),r:V('er'),c:V('ec'),t:V('et'),g:V('eg')};bad(!e.n||!(+e.s>0)||!e.r,'Informe exercício, séries e repetições.');exi<0?draft.ex.push(e):draft.ex[exi]=e;exi=-1},
+exsave(){sync();const e={n:V('en'),s:V('es'),r:V('er'),c:V('ec'),t:V('et'),g:V('eg')};bad(!e.n||!(+e.s>0)||!e.r,'Informe exercício, séries e repetições.');if(exi<0){e.id='ex-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);draft.ex.push(e)}else{e.id=draft.ex[exi].id||('ex-'+Date.now());draft.ex[exi]=e}exi=-1},
 exedit:i=>{sync();exi=+i},exdel:i=>{sync();draft.ex.splice(i,1);exi=-1},
 up:i=>{sync();i=+i;if(i)draft.ex.splice(i-1,0,...draft.ex.splice(i,1));exi=-1},
 down:i=>{sync();draft.ex.splice(+i+1,0,...draft.ex.splice(i,1));exi=-1},
